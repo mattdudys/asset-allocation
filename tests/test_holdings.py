@@ -1,4 +1,5 @@
 import unittest
+
 from asset_allocation.holding import Holding
 from asset_allocation.quote_service import FakeQuoteService
 from asset_allocation.transaction import BuySell

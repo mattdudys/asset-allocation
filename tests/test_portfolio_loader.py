@@ -1,4 +1,5 @@
 import unittest
+
 from asset_allocation.portfolio_loader import PortfolioLoader
 from asset_allocation.quote_service import FakeQuoteService
 

@@ -1,9 +1,14 @@
+from __future__ import annotations
+
 from dataclasses import dataclass
-from typing import List
+from typing import TYPE_CHECKING
 
 from .asset_class import AssetClass
 from .holding import Holding
 from .visitor import Visitor
+
+if TYPE_CHECKING:
+    from .portfolio import Portfolio
 
 
 @dataclass
@@ -36,8 +41,8 @@ class PortfolioSnapshot:
     value: float
     investible_value: float
     excess_cash: float
-    asset_classes: List[AssetClassSnapshot]
-    holdings: List[HoldingSnapshot]
+    asset_classes: list[AssetClassSnapshot]
+    holdings: list[HoldingSnapshot]
 
 
 class PortfolioSnapshotter(Visitor):
@@ -47,7 +52,7 @@ class PortfolioSnapshotter(Visitor):
     as well as its children in a hierarchical structure.
     """
 
-    def __init__(self, portfolio: "Portfolio"):
+    def __init__(self, portfolio: Portfolio):
         """Initialize the visitor.
 
         Args:

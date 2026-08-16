@@ -1,6 +1,8 @@
+from __future__ import annotations
+
 from dataclasses import dataclass
-from typing import List, Optional
 from enum import Enum
+
 import pandas as pd
 
 
@@ -23,9 +25,9 @@ class Transaction:
 class Transactions:
     """A list of transactions produced by operations on a Portfolio."""
 
-    _transactions: List[Transaction]
+    _transactions: list[Transaction]
 
-    def __init__(self, transactions: Optional[List[Transaction]] = None):
+    def __init__(self, transactions: list[Transaction] | None = None):
         if transactions is None:
             transactions = []
         self._transactions = transactions
@@ -46,15 +48,15 @@ class Transactions:
     def empty(self):
         return len(self._transactions) == 0
 
-    def buys(self) -> "Transactions":
+    def buys(self) -> Transactions:
         """Get all buy transactions."""
         return Transactions([t for t in self._transactions if t.type == BuySell.BUY])
 
-    def sells(self) -> "Transactions":
+    def sells(self) -> Transactions:
         """Get all sell transactions."""
         return Transactions([t for t in self._transactions if t.type == BuySell.SELL])
 
-    def ticker(self, ticker: str) -> "Transactions":
+    def ticker(self, ticker: str) -> Transactions:
         """Get all transactions for a specific ticker."""
         return Transactions([t for t in self._transactions if t.ticker == ticker])
 

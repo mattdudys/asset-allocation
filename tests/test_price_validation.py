@@ -2,6 +2,7 @@
 
 import unittest
 import warnings
+
 from asset_allocation.price_validation import validate_prices
 
 

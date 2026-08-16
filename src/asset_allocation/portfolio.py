@@ -1,7 +1,8 @@
-from typing import Optional, Union, List
+from __future__ import annotations
 
 from asset_allocation.holding import Holding
 from asset_allocation.transaction import Transactions
+
 from .asset_class import AssetClass, CompositeAssetClass
 from .snapshot import PortfolioSnapshot, PortfolioSnapshotter
 
@@ -18,7 +19,7 @@ class Portfolio:
         self,
         cash_value: float = 0.0,
         cash_target: float = 0.0,
-        children: List[AssetClass] = None,
+        children: list[AssetClass] | None = None,
     ):
         self.cash_value = cash_value
         self.cash_target = cash_target
@@ -53,12 +54,12 @@ class Portfolio:
         """The value of the portfolio's investments and excess cash."""
         return self.investments.value + self.excess_cash
 
-    def holding(self, ticker: str) -> Union[Holding, None]:
+    def holding(self, ticker: str) -> Holding | None:
         """Get a holding by its ticker symbol."""
         return self._holdings_by_ticker.get(ticker)
 
     def invest_excess_cash(
-        self, transactions: Optional[Transactions] = None
+        self, transactions: Transactions | None = None
     ) -> Transactions:
         """While there is excess cash, invest it in the portfolio."""
         if transactions is None:
@@ -72,9 +73,7 @@ class Portfolio:
                 break
         return transactions
 
-    def sell_overweight(
-        self, transactions: Optional[Transactions] = None
-    ) -> Transactions:
+    def sell_overweight(self, transactions: Transactions | None = None) -> Transactions:
         """While there are overweight holdings, sell one share of each."""
         if transactions is None:
             transactions = Transactions()
@@ -87,7 +86,7 @@ class Portfolio:
                 break
         return transactions
 
-    def divest(self, transactions: Optional[Transactions] = None) -> Transactions:
+    def divest(self, transactions: Transactions | None = None) -> Transactions:
         """Sell overweight holdings until cash target is met."""
         if transactions is None:
             transactions = Transactions()

@@ -1,5 +1,11 @@
+from __future__ import annotations
+
 from abc import ABC, abstractmethod
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from asset_allocation.asset_class import AssetClass
+    from asset_allocation.holding import Holding
 
 
 class Visitor(ABC):
@@ -10,7 +16,7 @@ class Visitor(ABC):
     """
 
     @abstractmethod
-    def visit_asset_class(self, asset_class: "AssetClass") -> Any:
+    def visit_asset_class(self, asset_class: AssetClass) -> Any:
         """Visit an AssetClass node.
 
         Args:
@@ -19,10 +25,9 @@ class Visitor(ABC):
         Returns:
             Any result from visiting this node
         """
-        pass
 
     @abstractmethod
-    def visit_holding(self, holding: "Holding") -> Any:
+    def visit_holding(self, holding: Holding) -> Any:
         """Visit a Holding node.
 
         Args:
@@ -31,4 +36,3 @@ class Visitor(ABC):
         Returns:
             Any result from visiting this node
         """
-        pass

@@ -1,7 +1,10 @@
+from __future__ import annotations
+
 from abc import ABC, abstractmethod
-from typing import Optional
+
 import pandas as pd
 import yfinance
+
 from .price_validation import validate_prices
 
 
@@ -23,7 +26,6 @@ class QuoteService(ABC):
         Returns:
             The current market price
         """
-        pass
 
     @abstractmethod
     def get_bid_price(self, ticker: str) -> float:
@@ -40,7 +42,6 @@ class QuoteService(ABC):
         Raises:
             ValueError: If the bid price is not available
         """
-        pass
 
     @abstractmethod
     def get_ask_price(self, ticker: str) -> float:
@@ -57,11 +58,9 @@ class QuoteService(ABC):
         Raises:
             ValueError: If the ask price is not available
         """
-        pass
 
     def cache(self, tickers: list[str]) -> None:
         """A hint to the quote service to cache the prices of the tickers."""
-        pass
 
 
 class YFinanceQuoteService(QuoteService):
@@ -189,7 +188,7 @@ class BatchYFinanceQuoteService(QuoteService):
             self._data = data.combine_first(self._data)
 
         # Validate that the data now has all the tickers.
-        missing_tickers = set([])
+        missing_tickers = set()
         for ticker in tickers:
             if ticker not in self._data.index:
                 missing_tickers.add(ticker)
@@ -228,8 +227,8 @@ class FakeQuoteService(QuoteService):
     def __init__(
         self,
         prices: dict[str, float],
-        bids: Optional[dict[str, float]] = None,
-        asks: Optional[dict[str, float]] = None,
+        bids: dict[str, float] | None = None,
+        asks: dict[str, float] | None = None,
     ):
         """Initialize with a dictionary mapping ticker symbols to prices."""
         self.prices = prices

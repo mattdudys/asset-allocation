@@ -1,6 +1,7 @@
 import unittest
+
+from asset_allocation.asset_class import CompositeAssetClass, LeafAssetClass
 from asset_allocation.holding import Holding
-from asset_allocation.asset_class import AssetClass, CompositeAssetClass, LeafAssetClass
 
 
 class TestAssetClass(unittest.TestCase):

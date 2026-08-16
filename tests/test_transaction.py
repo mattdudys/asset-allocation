@@ -1,6 +1,8 @@
 import unittest
+
 import pandas as pd
-from asset_allocation.transaction import Transaction, Transactions, BuySell
+
+from asset_allocation.transaction import BuySell, Transaction, Transactions
 
 
 class TestTransaction(unittest.TestCase):

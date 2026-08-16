@@ -1,11 +1,13 @@
 import unittest
-from unittest.mock import patch, MagicMock
-from asset_allocation.quote_service import (
-    YFinanceQuoteService,
-    FakeQuoteService,
-    BatchYFinanceQuoteService,
-)
+from unittest.mock import MagicMock, patch
+
 import pandas as pd
+
+from asset_allocation.quote_service import (
+    BatchYFinanceQuoteService,
+    FakeQuoteService,
+    YFinanceQuoteService,
+)
 
 
 class TestYFinanceQuoteService(unittest.TestCase):

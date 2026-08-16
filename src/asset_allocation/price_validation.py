@@ -1,7 +1,8 @@
 """Price validation and warning system for quote services."""
 
+from __future__ import annotations
+
 import warnings
-from typing import Optional
 
 # Constants for validation
 MAX_SPREAD_PERCENTAGE = 0.05  # 5% maximum spread
@@ -10,8 +11,8 @@ MAX_SPREAD_PERCENTAGE = 0.05  # 5% maximum spread
 def validate_prices(
     ticker: str,
     market_price: float,
-    bid_price: Optional[float] = None,
-    ask_price: Optional[float] = None,
+    bid_price: float | None = None,
+    ask_price: float | None = None,
 ) -> None:
     """Validate prices and issue warnings for any anomalies.
 

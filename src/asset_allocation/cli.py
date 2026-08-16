@@ -8,6 +8,7 @@ from asset_allocation.portfolio import Portfolio
 from asset_allocation.quote_service import BatchYFinanceQuoteService
 from asset_allocation.snapshot import PortfolioSnapshot
 from asset_allocation.transaction import Transactions
+
 from .portfolio_loader import PortfolioLoader
 
 

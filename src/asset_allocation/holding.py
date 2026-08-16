@@ -1,5 +1,9 @@
-from typing import Optional, Any
+from __future__ import annotations
+
+from typing import Any
+
 from asset_allocation.transaction import BuySell, Transaction
+
 from .quote_service import QuoteService
 from .visitor import Visitor
 
@@ -18,8 +22,8 @@ class Holding:
         ticker: str,
         shares: float,
         price: float,
-        bid: Optional[float] = None,
-        ask: Optional[float] = None,
+        bid: float | None = None,
+        ask: float | None = None,
     ):
         self.ticker = ticker
         self.shares = shares
@@ -36,7 +40,7 @@ class Holding:
     @classmethod
     def from_quote_service(
         cls, ticker: str, shares: float, quote_service: QuoteService
-    ) -> "Holding":
+    ) -> Holding:
         """Create a holding with a live prices from a quote service.
 
         Args:
@@ -60,7 +64,7 @@ class Holding:
     def value(self):
         return self.shares * self.price
 
-    def buy(self, budget: float) -> Optional[Transaction]:
+    def buy(self, budget: float) -> Transaction | None:
         """Buy one share of this holding if there is enough budget.
 
         Args:
@@ -79,7 +83,7 @@ class Holding:
             amount=self.ask,
         )
 
-    def sell(self) -> Optional[Transaction]:
+    def sell(self) -> Transaction | None:
         """Sell one share of this holding, or a fractional share if less than one share.
 
         Returns:

@@ -1,9 +1,11 @@
-from typing import Dict
+from __future__ import annotations
+
 import yaml
-from .portfolio import Portfolio
+
 from .asset_class import AssetClass, CompositeAssetClass, LeafAssetClass
 from .holding import Holding
-from .quote_service import QuoteService, FakeQuoteService
+from .portfolio import Portfolio
+from .quote_service import FakeQuoteService, QuoteService
 
 
 class PortfolioLoader:
@@ -24,7 +26,7 @@ class PortfolioLoader:
             tickers.update(data.get("holdings", []))
         return tickers
 
-    def _create_asset_class(self, data: dict, holdings: Dict[str, int]) -> AssetClass:
+    def _create_asset_class(self, data: dict, holdings: dict[str, int]) -> AssetClass:
         """Create an AssetClass from the hierarchy data."""
         name = data["name"]
 
@@ -55,7 +57,7 @@ class PortfolioLoader:
             config_file: Path to the YAML configuration file.
             cash_override: If provided, replaces the cash_value in the file.
         """
-        with open(config_file, "r") as f:
+        with open(config_file) as f:
             data = yaml.safe_load(f)
         if cash_override is not None:
             data["cash_value"] = cash_override

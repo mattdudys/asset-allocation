@@ -1,7 +1,9 @@
+from __future__ import annotations
+
 from abc import ABC, abstractmethod
-from typing import Optional, Union, Any
 
 from asset_allocation.transaction import Transaction
+
 from .holding import Holding
 from .visitor import Visitor
 
@@ -23,7 +25,7 @@ class AssetClass(ABC):
         return sum(child.value for child in self.children)
 
     @property
-    def children(self) -> list[Union["AssetClass", "Holding"]]:
+    def children(self) -> list[AssetClass | Holding]:
         """The children of this asset class."""
         return self._children
 
@@ -31,13 +33,11 @@ class AssetClass(ABC):
     @abstractmethod
     def holdings(self) -> list[Holding]:
         """The holdings of this asset class."""
-        pass
 
     @property
     @abstractmethod
     def target_weight(self) -> float:
         """The target weight of this asset class."""
-        pass
 
     def actual_weight(self, investable_value: float) -> float:
         """The actual weight of this asset class in the portfolio."""
@@ -112,19 +112,16 @@ class AssetClass(ABC):
         return self.actual_weight(investable_value) < self.min_target_weight
 
     @abstractmethod
-    def buy(self, budget: float, investable_value: float) -> Optional[Transaction]:
+    def buy(self, budget: float, investable_value: float) -> Transaction | None:
         """Attempt to buy one share of a holding in this asset class."""
-        pass
 
     @abstractmethod
-    def sell(self, investable_value: float) -> Optional[Transaction]:
+    def sell(self, investable_value: float) -> Transaction | None:
         """Attempt to sell one share of a holding in this asset class."""
-        pass
 
     @abstractmethod
-    def sell_overweight(self, investable_value: float) -> Optional[Transaction]:
+    def sell_overweight(self, investable_value: float) -> Transaction | None:
         """Attempt to sell one share of an overweight holding in this asset class."""
-        pass
 
     def visit(self, visitor: Visitor) -> None:
         """Visit this node with a visitor."""
@@ -153,7 +150,7 @@ class CompositeAssetClass(AssetClass):
     def target_weight(self):
         return sum(child.target_weight for child in self.children)
 
-    def buy(self, budget: float, investable_value: float) -> Optional[Transaction]:
+    def buy(self, budget: float, investable_value: float) -> Transaction | None:
         """Identifies the most underweight child asset class and attempts to buy one share of an underlying holding.
 
         Args:
@@ -172,7 +169,7 @@ class CompositeAssetClass(AssetClass):
                 return transaction
         return None
 
-    def sell(self, investable_value: float) -> Optional[Transaction]:
+    def sell(self, investable_value: float) -> Transaction | None:
         """Identifies the most overweight child asset class and attempts to sell one share of an underlying holding.
 
         Args:
@@ -192,10 +189,10 @@ class CompositeAssetClass(AssetClass):
                 return transaction
         return None
 
-    def sell_overweight(self, investable_value: float) -> Optional[Transaction]:
+    def sell_overweight(self, investable_value: float) -> Transaction | None:
         """Attempt to sell one share of the most overweight child asset class, only if it is overweight."""
         children = sorted(
-            [child for child in self.children],
+            self.children,
             key=lambda x: x.fractional_deviation(investable_value),
             reverse=True,
         )
@@ -236,7 +233,7 @@ class LeafAssetClass(AssetClass):
     def target_weight(self) -> float:
         return self._target_weight
 
-    def buy(self, budget: float, investable_value: float) -> Optional[Transaction]:
+    def buy(self, budget: float, investable_value: float) -> Transaction | None:
         """Buy one share of this asset class's preferred holding if there is enough budget.
 
         Args:
@@ -248,7 +245,7 @@ class LeafAssetClass(AssetClass):
         """
         return self.children[0].buy(budget)
 
-    def sell(self, investable_value: float) -> Optional[Transaction]:
+    def sell(self, investable_value: float) -> Transaction | None:
         """Sell one share of this asset class's least preferred holding, or a fractional share if less than one share.
 
         Args:
@@ -263,7 +260,7 @@ class LeafAssetClass(AssetClass):
                 return transaction
         return None
 
-    def sell_overweight(self, investable_value: float) -> Optional[Transaction]:
+    def sell_overweight(self, investable_value: float) -> Transaction | None:
         """Attempt to sell one share of this asset class if it is overweight."""
         if not self.overweight(investable_value):
             return None
