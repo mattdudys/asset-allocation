@@ -209,9 +209,18 @@ class BatchYFinanceQuoteService(QuoteService):
         # Validate prices for newly fetched tickers.
         for ticker in tickers_to_fetch:
             market_price = self._data["Close"][ticker]
-            bid_price = self._data.get("Bid", {}).get(ticker)
-            ask_price = self._data.get("Ask", {}).get(ticker)
+            bid_price = self._get_optional_price("Bid", ticker)
+            ask_price = self._get_optional_price("Ask", ticker)
             validate_prices(ticker, market_price, bid_price, ask_price)
+
+    def _get_optional_price(self, column: str, ticker: str) -> float | None:
+        """Return a positive numeric price from an optional column, or None if unavailable."""
+        if self._data is None or column not in self._data.columns:
+            return None
+        value = self._data[column][ticker]
+        if pd.isna(value) or value <= 0:
+            return None
+        return float(value)
 
     def get_price(self, ticker: str) -> float:
         """Get the current price using yfinance."""
@@ -219,14 +228,20 @@ class BatchYFinanceQuoteService(QuoteService):
         return self._data["Close"][ticker]
 
     def get_bid_price(self, ticker: str) -> float:
-        """Get the current bid price using yfinance."""
+        """Get the current bid price using yfinance, falling back to Close if unavailable."""
         self.cache([ticker])
-        return self._data["Bid"][ticker]
+        bid = self._get_optional_price("Bid", ticker)
+        if bid is not None:
+            return bid
+        return self._data["Close"][ticker]
 
     def get_ask_price(self, ticker: str) -> float:
-        """Get the current ask price using yfinance."""
+        """Get the current ask price using yfinance, falling back to Close if unavailable."""
         self.cache([ticker])
-        return self._data["Ask"][ticker]
+        ask = self._get_optional_price("Ask", ticker)
+        if ask is not None:
+            return ask
+        return self._data["Close"][ticker]
 
 
 class FakeQuoteService(QuoteService):

@@ -283,6 +283,44 @@ class TestBatchYFinanceQuoteService(unittest.TestCase):
         self.assertEqual(self.service.get_price("VOO"), 541.64)
         self.assertEqual(mock_download.call_count, 2)
 
+    def test_get_bid_and_ask_fall_back_to_close_when_columns_missing(
+        self, mock_download
+    ):
+        """Test that missing Bid/Ask columns fall back to the Close price."""
+        close_only = pd.DataFrame.from_dict(
+            {
+                ("Close", "VTI"): {
+                    pd.Timestamp("2025-05-30 19:59:00+0000", tz="UTC"): 100.0
+                },
+            }
+        )
+        mock_download.return_value = close_only
+
+        self.assertEqual(self.service.get_price("VTI"), 100.0)
+        self.assertEqual(self.service.get_bid_price("VTI"), 100.0)
+        self.assertEqual(self.service.get_ask_price("VTI"), 100.0)
+        mock_download.assert_called_once()
+
+    def test_get_bid_and_ask_fall_back_to_close_when_nan_or_zero(self, mock_download):
+        """Test that NaN or zero Bid/Ask values fall back to the Close price."""
+        after_hours = pd.DataFrame.from_dict(
+            {
+                ("Close", "VTI"): {
+                    pd.Timestamp("2025-05-30 19:59:00+0000", tz="UTC"): 100.0
+                },
+                ("Bid", "VTI"): {
+                    pd.Timestamp("2025-05-30 19:59:00+0000", tz="UTC"): 0.0
+                },
+                ("Ask", "VTI"): {
+                    pd.Timestamp("2025-05-30 19:59:00+0000", tz="UTC"): float("nan")
+                },
+            }
+        )
+        mock_download.return_value = after_hours
+
+        self.assertEqual(self.service.get_bid_price("VTI"), 100.0)
+        self.assertEqual(self.service.get_ask_price("VTI"), 100.0)
+
     def test_ticker_not_found(self, mock_download):
         """Test that if yfinance.download does not return data for a ticker that we get an error."""
         with self.assertRaisesRegex(

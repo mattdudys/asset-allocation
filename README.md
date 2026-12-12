@@ -10,7 +10,7 @@ A Python tool for managing investment portfolio asset allocation. This tool help
 - Rebalance overweight/underweight positions
 - Automatically fetch current market prices via Yahoo Finance
 - Support for nested asset classes (e.g., US Equity, International Bonds)
-- Supports bid/ask prices on `Holding` for buy/sell operations (defaulting to market price when loaded via `PortfolioLoader`)
+- Uses bid/ask prices on `Holding` for buy/sell operations (falling back to market/close price when bid or ask is unavailable)
 
 ## Installation
 

@@ -43,8 +43,9 @@ class PortfolioLoader:
         holding_objects = []
         for ticker in data["holdings"]:
             shares = holdings.get(ticker, 0.0)
-            price = self.quote_service.get_price(ticker)
-            holding_objects.append(Holding(ticker, shares, price))
+            holding_objects.append(
+                Holding.from_quote_service(ticker, shares, self.quote_service)
+            )
 
         return LeafAssetClass(name, target_weight, holding_objects)
 

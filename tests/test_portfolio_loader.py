@@ -108,6 +108,32 @@ class TestPortfolioLoader(unittest.TestCase):
         )
         self.assertEqual(portfolio.cash_value, 2018.49)
 
+    def test_load_portfolio_uses_bid_and_ask_prices_from_quote_service(self):
+        quote_service = FakeQuoteService(
+            prices={"VOO": 100.0},
+            bids={"VOO": 99.5},
+            asks={"VOO": 100.5},
+        )
+        loader = PortfolioLoader(quote_service)
+        yaml_string = """
+        cash_value: 100.0
+        cash_target: 50.0
+        holdings:
+          VOO: 10
+        asset_classes:
+          - name: Equity
+            target_weight: 1.0
+            holdings: ["VOO"]
+        """
+
+        portfolio = loader.load_from_string(yaml_string)
+
+        holding = portfolio.holding("VOO")
+        self.assertIsNotNone(holding)
+        self.assertEqual(holding.price, 100.0)
+        self.assertEqual(holding.bid, 99.5)
+        self.assertEqual(holding.ask, 100.5)
+
 
 if __name__ == "__main__":
     unittest.main()
