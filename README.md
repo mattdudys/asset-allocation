@@ -126,10 +126,10 @@ This tool is inspired by principles from:
 
 ## Global Invariants
 
-- **Target Weight Normalization**: Portfolio leaf target weights must sum to `1.0` within `0.001` (`[portfolio.py:Portfolio._validate_target_weights]`), and every leaf target weight must be within `[0.0, 1.0]` (`[asset_class.py:LeafAssetClass.__init__]`).
+- **Target Weight Normalization**: Portfolio leaf target weights must sum to `1.0` within `0.001` (`[portfolio.py:Portfolio._validate_target_weights]`), and every leaf target weight must be finite and within `(0.0, 1.0]` (`[asset_class.py:LeafAssetClass.__init__]`).
 - **5/25 Rebalance Bands**: Every asset class computes its rebalance band as `min(0.05, target_weight * 0.25)` (`[asset_class.py:AssetClass.rebalance_band]`), flagging overweight (`actual_weight > max_target_weight`) and underweight (`actual_weight < min_target_weight`) only when `investable_value > 0`.
 - **Order of Execution & Share Increments**: Composite classes buy most-underweight-first and sell most-overweight-first by `fractional_deviation`; leaf classes buy only their first configured holding (`children[0]`) in 1-share increments (`budget >= ask`) and sell in reverse holding preference order in `min(shares, 1.0)` increments (allowing a fractional final sale when `0 < shares < 1.0`) (`[asset_class.py:CompositeAssetClass]`, `[asset_class.py:LeafAssetClass]`, `[holding.py:Holding]`).
-- **Positive Prices & Quote Validation**: `Holding` requires positive `price`, `bid`, and `ask` (`[holding.py:Holding.__init__]`); live Yahoo Finance quote services (`YFinanceQuoteService` and `BatchYFinanceQuoteService`, when `Bid`/`Ask` columns are present) validate fetched spreads against a 5% threshold (`[price_validation.py:validate_prices]`), whereas `FakeQuoteService` performs no spread validation.
+- **Positive Prices & Quote Validation**: `Holding` requires non-negative finite `shares` and positive finite `price`, `bid`, and `ask` (`[holding.py:Holding.__init__]`); live Yahoo Finance quote services (`YFinanceQuoteService` and `BatchYFinanceQuoteService`, when `Bid`/`Ask` columns are present) validate fetched spreads against a 5% threshold (`[price_validation.py:validate_prices]`), whereas `FakeQuoteService` performs no spread validation.
 
 ## Global Side Effects
 

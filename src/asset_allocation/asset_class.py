@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 from abc import ABC, abstractmethod
 
 from asset_allocation.transaction import Transaction
@@ -217,8 +218,8 @@ class LeafAssetClass(AssetClass):
     _children: list[Holding]
 
     def __init__(self, name: str, target_weight: float, children: list[Holding]):
-        if not 0.0 <= target_weight <= 1.0:
-            raise ValueError("target_weight must be between 0.0 and 1.0")
+        if not math.isfinite(target_weight) or not 0.0 < target_weight <= 1.0:
+            raise ValueError("target_weight must be in (0.0, 1.0]")
         if not children:
             raise ValueError("AssetClass must have at least one holding")
         self._name = name

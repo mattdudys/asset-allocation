@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 from typing import Any
 
 from asset_allocation.transaction import BuySell, Transaction
@@ -26,15 +27,17 @@ class Holding:
         ask: float | None = None,
     ):
         self.ticker = ticker
+        if not math.isfinite(shares) or shares < 0:
+            raise ValueError("shares must be non-negative and finite")
         self.shares = shares
-        self.price = price
-        if price <= 0:
+        if not math.isfinite(price) or price <= 0:
             raise ValueError("price must be positive")
+        self.price = price
         self.bid = bid if bid is not None else price
-        if self.bid <= 0:
+        if not math.isfinite(self.bid) or self.bid <= 0:
             raise ValueError("bid must be positive")
         self.ask = ask if ask is not None else price
-        if self.ask <= 0:
+        if not math.isfinite(self.ask) or self.ask <= 0:
             raise ValueError("ask must be positive")
 
     @classmethod

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import warnings
 
 # Constants for validation
@@ -28,6 +29,9 @@ def validate_prices(
     - ask < market price
     - spread > 5% of market price
     """
+    if not math.isfinite(market_price) or market_price <= 0:
+        raise ValueError("market_price must be positive and finite")
+
     if bid_price is not None and ask_price is not None:
         if bid_price > ask_price:
             warnings.warn(

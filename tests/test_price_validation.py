@@ -80,6 +80,17 @@ class TestPriceValidation(unittest.TestCase):
             self.warnings,
         )
 
+    def test_rejects_non_positive_or_non_finite_market_price(self):
+        """Test that zero, negative, or non-finite market prices raise ValueError."""
+        with self.assertRaises(ValueError):
+            validate_prices("AAPL", 0.0, 99.0, 101.0)
+        with self.assertRaises(ValueError):
+            validate_prices("AAPL", -10.0, 99.0, 101.0)
+        with self.assertRaises(ValueError):
+            validate_prices("AAPL", float("nan"), 99.0, 101.0)
+        with self.assertRaises(ValueError):
+            validate_prices("AAPL", float("inf"), 99.0, 101.0)
+
 
 if __name__ == "__main__":
     unittest.main()

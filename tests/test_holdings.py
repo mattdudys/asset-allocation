@@ -33,6 +33,24 @@ class TestHolding(unittest.TestCase):
         with self.assertRaises(ValueError):
             Holding("VTI", 10, price=0.0)
 
+    def test_holding_rejects_nan_and_inf_prices(self):
+        with self.assertRaises(ValueError):
+            Holding("VTI", 10, price=float("nan"))
+        with self.assertRaises(ValueError):
+            Holding("VTI", 10, price=float("inf"))
+        with self.assertRaises(ValueError):
+            Holding("VTI", 10, price=100.0, bid=float("nan"))
+        with self.assertRaises(ValueError):
+            Holding("VTI", 10, price=100.0, ask=float("nan"))
+
+    def test_holding_rejects_negative_and_non_finite_shares(self):
+        with self.assertRaises(ValueError):
+            Holding("VTI", -1, price=100.0)
+        with self.assertRaises(ValueError):
+            Holding("VTI", float("nan"), price=100.0)
+        with self.assertRaises(ValueError):
+            Holding("VTI", float("inf"), price=100.0)
+
     def test_holding_from_quote_service(self):
         quote_service = FakeQuoteService(
             {"VTI": 100.0}, bids={"VTI": 99.0}, asks={"VTI": 101.0}

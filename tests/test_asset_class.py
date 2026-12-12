@@ -64,6 +64,13 @@ class TestAssetClass(unittest.TestCase):
         with self.assertRaises(ValueError):
             LeafAssetClass("Invalid", target_weight=-0.1, children=[holding])
 
+    def test_asset_class_rejects_zero_and_non_finite_target_weight(self):
+        holding = Holding("VTI", 10, price=100.0)
+        with self.assertRaises(ValueError):
+            LeafAssetClass("Invalid", target_weight=0.0, children=[holding])
+        with self.assertRaises(ValueError):
+            LeafAssetClass("Invalid", target_weight=float("nan"), children=[holding])
+
     def test_asset_class_rejects_target_weight_over_one(self):
         holding = Holding("VTI", 10, price=100.0)
         with self.assertRaises(ValueError):
