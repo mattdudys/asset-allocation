@@ -11,14 +11,14 @@ class Portfolio:
     """A portfolio of holdings."""
 
     cash_value: float
-    cash_target: float
-    investments: AssetClass
+    cash_target: float | None
+    investments: CompositeAssetClass
     _holdings_by_ticker: dict[str, Holding]
 
     def __init__(
         self,
         cash_value: float = 0.0,
-        cash_target: float = 0.0,
+        cash_target: float | None = 0.0,
         children: list[AssetClass] | None = None,
     ):
         self.cash_value = cash_value
@@ -90,6 +90,9 @@ class Portfolio:
         """Sell overweight holdings until cash target is met."""
         if transactions is None:
             transactions = Transactions()
+
+        if self.cash_target is None:
+            return transactions
 
         # Calculate investible_value once before the loop
         initial_investible_value = self.investible_value

@@ -113,6 +113,7 @@ class TestPortfolioSnapshotter(unittest.TestCase):
         self.assertIsNotNone(
             us_equity_snapshot, "US Equity asset class snapshot should exist"
         )
+        assert us_equity_snapshot is not None
         self.assertEqual(us_equity_snapshot.value, 10000.0)
         self.assertEqual(us_equity_snapshot.target_weight, 1.0)
         self.assertAlmostEqual(us_equity_snapshot.actual_weight, 10000.0 / 10500.0)

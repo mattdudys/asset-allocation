@@ -130,6 +130,7 @@ class TestPortfolioLoader(unittest.TestCase):
 
         holding = portfolio.holding("VOO")
         self.assertIsNotNone(holding)
+        assert holding is not None
         self.assertEqual(holding.price, 100.0)
         self.assertEqual(holding.bid, 99.5)
         self.assertEqual(holding.ask, 100.5)

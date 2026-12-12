@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import math
 from abc import ABC, abstractmethod
+from collections.abc import Sequence
 
 from asset_allocation.transaction import Transaction
 
@@ -15,6 +16,8 @@ class AssetClass(ABC):
     Asset classes can be nested to form a hierarchy of asset classes.
     """
 
+    _name: str
+
     @property
     def name(self) -> str:
         """The name of this asset class."""
@@ -26,9 +29,9 @@ class AssetClass(ABC):
         return sum(child.value for child in self.children)
 
     @property
-    def children(self) -> list[AssetClass | Holding]:
+    @abstractmethod
+    def children(self) -> Sequence[AssetClass | Holding]:
         """The children of this asset class."""
-        return self._children
 
     @property
     @abstractmethod
@@ -144,11 +147,15 @@ class CompositeAssetClass(AssetClass):
         self._children = children
 
     @property
+    def children(self) -> list[AssetClass]:
+        return self._children
+
+    @property
     def holdings(self) -> list[Holding]:
         return [holding for child in self.children for holding in child.holdings]
 
     @property
-    def target_weight(self):
+    def target_weight(self) -> float:
         return sum(child.target_weight for child in self.children)
 
     def buy(self, budget: float, investable_value: float) -> Transaction | None:
@@ -225,6 +232,10 @@ class LeafAssetClass(AssetClass):
         self._name = name
         self._target_weight = target_weight
         self._children = children
+
+    @property
+    def children(self) -> list[Holding]:
+        return self._children
 
     @property
     def holdings(self) -> list[Holding]:

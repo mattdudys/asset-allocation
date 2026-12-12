@@ -11,7 +11,7 @@ from .quote_service import FakeQuoteService, QuoteService
 class PortfolioLoader:
     """Loads portfolio configuration from YAML files."""
 
-    def __init__(self, quote_service: QuoteService = None):
+    def __init__(self, quote_service: QuoteService | None = None):
         self.quote_service = quote_service or FakeQuoteService({})
 
     def _tickers_within_asset_classes(self, data: dict) -> set[str]:

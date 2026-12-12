@@ -67,6 +67,7 @@ class TestHolding(unittest.TestCase):
         holding = Holding("VTI", 10, price=100.0)
         transaction = holding.buy(150.0)
         self.assertIsNotNone(transaction)
+        assert transaction is not None
         self.assertEqual(transaction.type, BuySell.BUY)
         self.assertEqual(transaction.ticker, "VTI")
         self.assertEqual(transaction.shares, 1)
@@ -83,6 +84,7 @@ class TestHolding(unittest.TestCase):
         holding = Holding("VTI", 10, price=100.0)
         transaction = holding.sell()
         self.assertIsNotNone(transaction)
+        assert transaction is not None
         self.assertEqual(transaction.type, BuySell.SELL)
         self.assertEqual(transaction.ticker, "VTI")
         self.assertEqual(transaction.shares, 1.0)
@@ -93,6 +95,7 @@ class TestHolding(unittest.TestCase):
         holding = Holding("VTI", 0.5, price=100.0)
         transaction = holding.sell()
         self.assertIsNotNone(transaction)
+        assert transaction is not None
         self.assertEqual(transaction.type, BuySell.SELL)
         self.assertEqual(transaction.ticker, "VTI")
         self.assertEqual(transaction.shares, 0.5)
@@ -110,18 +113,21 @@ class TestHolding(unittest.TestCase):
 
         transaction1 = holding.sell()
         self.assertIsNotNone(transaction1)
+        assert transaction1 is not None
         self.assertEqual(transaction1.type, BuySell.SELL)
         self.assertEqual(transaction1.shares, 1.0)
         self.assertEqual(holding.shares, 1.5)
 
         transaction2 = holding.sell()
         self.assertIsNotNone(transaction2)
+        assert transaction2 is not None
         self.assertEqual(transaction2.type, BuySell.SELL)
         self.assertEqual(transaction2.shares, 1.0)
         self.assertEqual(holding.shares, 0.5)
 
         transaction3 = holding.sell()
         self.assertIsNotNone(transaction3)
+        assert transaction3 is not None
         self.assertEqual(transaction3.type, BuySell.SELL)
         self.assertEqual(transaction3.shares, 0.5)
         self.assertEqual(holding.shares, 0)

@@ -1,7 +1,10 @@
 """Tests for price validation system."""
 
+from __future__ import annotations
+
 import unittest
 import warnings
+from unittest import mock
 
 from asset_allocation.price_validation import validate_prices
 
@@ -17,9 +20,14 @@ class TestPriceValidation(unittest.TestCase):
         warnings.resetwarnings()
         # Capture warnings
         self.warnings = []
-        warnings.showwarning = lambda *args, **kwargs: self.warnings.append(
-            str(args[0])
+        patcher = mock.patch(
+            "warnings.showwarning",
+            side_effect=lambda message, *args, **kwargs: self.warnings.append(
+                str(message)
+            ),
         )
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def test_valid_prices(self):
         """Test that valid prices don't trigger warnings."""

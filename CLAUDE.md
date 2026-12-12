@@ -116,16 +116,20 @@ asset_classes:               # Asset class hierarchy with target weights
    - May trigger capital gains taxes in taxable accounts
    - Useful for tax-advantaged accounts or when portfolio is significantly out of balance
 
-## Formatting
+## Formatting & Type Checking
 
 ```bash
-# Format files with ruff
+# Format and lint files with ruff
 uv run ruff format .
+uv run ruff check .
+
+# Run static type checking with ty
+uv run ty check
 ```
 
 ## Development Workflow
 
-- Before committing run ruff to reformat all files.
+- Before committing, run `ruff` to format/lint and `uv run ty check` to verify types (also enforced via `.pre-commit-config.yaml`).
 
 ## Unit Testing Guidelines
 

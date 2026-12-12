@@ -16,7 +16,7 @@ dependencies = [
 "Homepage" = "https://github.com/mattdudys/asset-allocation"
 
 [project.optional-dependencies]
-dev = ["pre-commit>=3.6.0", "ruff"]
+dev = ["pre-commit>=3.6.0", "ruff", "ty"]
 
 [project.scripts]
 asset-allocation = "asset_allocation.cli:main"

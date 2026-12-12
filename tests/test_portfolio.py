@@ -235,17 +235,21 @@ class TestPortfolio(unittest.TestCase):
         self.assertEqual(len(transactions), len(transactions.sells().ticker("VTI")))
 
         # Verify portfolio state after selling
-        self.assertEqual(
-            portfolio.holding("VTI").shares, 60 - transactions.total_shares
-        )  # VTI reduced
-        self.assertEqual(portfolio.holding("VXUS").shares, 10)  # VXUS unchanged
-        self.assertEqual(portfolio.holding("BND").shares, 30)  # BND unchanged
+        vti = portfolio.holding("VTI")
+        vxus = portfolio.holding("VXUS")
+        bnd = portfolio.holding("BND")
+        assert vti is not None
+        assert vxus is not None
+        assert bnd is not None
+        self.assertEqual(vti.shares, 60 - transactions.total_shares)  # VTI reduced
+        self.assertEqual(vxus.shares, 10)  # VXUS unchanged
+        self.assertEqual(bnd.shares, 30)  # BND unchanged
         self.assertEqual(
             portfolio.cash_value, transactions.total_amount
         )  # Cash increased
 
         # Verify that VTI is no longer overweight or at least less overweight
-        current_weight = portfolio.holding("VTI").value / portfolio.investible_value
+        current_weight = vti.value / portfolio.investible_value
         # Should be closer to target than original 60%
         self.assertLess(current_weight, 0.6)
 
@@ -285,9 +289,15 @@ class TestPortfolio(unittest.TestCase):
         self.assertTrue(transactions.empty)
 
         # Verify portfolio state is unchanged
-        self.assertEqual(portfolio.holding("VTI").shares, 40)
-        self.assertEqual(portfolio.holding("VXUS").shares, 20)
-        self.assertEqual(portfolio.holding("BND").shares, 40)
+        vti = portfolio.holding("VTI")
+        vxus = portfolio.holding("VXUS")
+        bnd = portfolio.holding("BND")
+        assert vti is not None
+        assert vxus is not None
+        assert bnd is not None
+        self.assertEqual(vti.shares, 40)
+        self.assertEqual(vxus.shares, 20)
+        self.assertEqual(bnd.shares, 40)
         self.assertEqual(portfolio.cash_value, 0.0)
 
     def test_rebalance_sells_all_overweight_followed_by_invest(self):
@@ -350,9 +360,12 @@ class TestPortfolio(unittest.TestCase):
         self.assertLess(portfolio.cash_value, sell_overweight_transactions.total_amount)
 
         # Verify either VXUS or BND (or both) increased in shares
+        vxus = portfolio.holding("VXUS")
+        bnd = portfolio.holding("BND")
+        assert vxus is not None
+        assert bnd is not None
         self.assertTrue(
-            portfolio.holding("VXUS").shares > 10
-            or portfolio.holding("BND").shares > 30,
+            vxus.shares > 10 or bnd.shares > 30,
             "Either VXUS or BND should have increased in shares",
         )
 
@@ -407,8 +420,12 @@ class TestPortfolio(unittest.TestCase):
         self.assertTrue(transactions.buys().empty)
 
         # Verify shares of underweight assets did not change
-        self.assertEqual(portfolio.holding("VXUS").shares, 10)
-        self.assertEqual(portfolio.holding("BND").shares, 30)
+        vxus = portfolio.holding("VXUS")
+        bnd = portfolio.holding("BND")
+        assert vxus is not None
+        assert bnd is not None
+        self.assertEqual(vxus.shares, 10)
+        self.assertEqual(bnd.shares, 30)
 
     def test_divest_sells_all_overweight_when_cash_target_high(self):
         """Test that divest sells all overweight assets when cash target is higher than total value."""

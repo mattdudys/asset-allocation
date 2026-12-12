@@ -222,10 +222,16 @@ class BatchYFinanceQuoteService(QuoteService):
             return None
         return float(value)
 
+    def _get_close_price(self, ticker: str) -> float:
+        """Return the cached close price for a ticker."""
+        if self._data is None:
+            raise KeyError(f"Could not load data for ticker: {ticker}")
+        return self._data["Close"][ticker]
+
     def get_price(self, ticker: str) -> float:
         """Get the current price using yfinance."""
         self.cache([ticker])
-        return self._data["Close"][ticker]
+        return self._get_close_price(ticker)
 
     def get_bid_price(self, ticker: str) -> float:
         """Get the current bid price using yfinance, falling back to Close if unavailable."""
@@ -233,7 +239,7 @@ class BatchYFinanceQuoteService(QuoteService):
         bid = self._get_optional_price("Bid", ticker)
         if bid is not None:
             return bid
-        return self._data["Close"][ticker]
+        return self._get_close_price(ticker)
 
     def get_ask_price(self, ticker: str) -> float:
         """Get the current ask price using yfinance, falling back to Close if unavailable."""
@@ -241,7 +247,7 @@ class BatchYFinanceQuoteService(QuoteService):
         ask = self._get_optional_price("Ask", ticker)
         if ask is not None:
             return ask
-        return self._data["Close"][ticker]
+        return self._get_close_price(ticker)
 
 
 class FakeQuoteService(QuoteService):
