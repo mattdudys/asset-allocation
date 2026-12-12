@@ -157,17 +157,25 @@ class YFinanceQuoteService(QuoteService):
 class BatchYFinanceQuoteService(QuoteService):
     """Real quote service that uses yfinance. Tickers need to be known in advance."""
 
-    _data: pd.DataFrame | None = None
+    def __init__(self) -> None:
+        self._data: pd.DataFrame | None = None
 
     def cache(self, tickers: list[str]) -> None:
         """Load the data for the given tickers."""
-        # If self._data is not None and all tickers are in it, return.
-        if self._data is not None and all(ticker in self._data for ticker in tickers):
+        unique_tickers = list(dict.fromkeys(tickers))
+        if self._data is not None:
+            tickers_to_fetch = [
+                ticker for ticker in unique_tickers if ticker not in self._data.index
+            ]
+        else:
+            tickers_to_fetch = unique_tickers
+
+        if not tickers_to_fetch:
             return
 
-        # Otherwise, load the data.
+        # Download only tickers that are not yet cached.
         data = yfinance.download(
-            tickers,
+            tickers_to_fetch,
             period="1d",
             interval="1m",
             progress=False,
@@ -175,7 +183,9 @@ class BatchYFinanceQuoteService(QuoteService):
             rounding=True,
         ).ffill()
         if data.empty:
-            raise KeyError(f"Could not load data for tickers: {','.join(tickers)}")
+            raise KeyError(
+                f"Could not load data for tickers: {','.join(tickers_to_fetch)}"
+            )
 
         # Get the most recent minute, unstack and transpose to Close/Bid/Ask columns and ticker rows.
         data = data.iloc[-1].unstack().T
@@ -187,23 +197,21 @@ class BatchYFinanceQuoteService(QuoteService):
         else:
             self._data = data.combine_first(self._data)
 
-        # Validate that the data now has all the tickers.
-        missing_tickers = set()
-        for ticker in tickers:
-            if ticker not in self._data.index:
-                missing_tickers.add(ticker)
+        # Validate that the data now has all requested tickers.
+        missing_tickers = [
+            ticker for ticker in tickers_to_fetch if ticker not in self._data.index
+        ]
         if missing_tickers:
             raise KeyError(
                 f"Could not load data for tickers: {','.join(missing_tickers)}"
             )
 
-        # Validate prices for all tickers
-        for ticker in tickers:
-            if ticker in self._data.index:
-                market_price = self._data["Close"][ticker]
-                bid_price = self._data.get("Bid", {}).get(ticker)
-                ask_price = self._data.get("Ask", {}).get(ticker)
-                validate_prices(ticker, market_price, bid_price, ask_price)
+        # Validate prices for newly fetched tickers.
+        for ticker in tickers_to_fetch:
+            market_price = self._data["Close"][ticker]
+            bid_price = self._data.get("Bid", {}).get(ticker)
+            ask_price = self._data.get("Ask", {}).get(ticker)
+            validate_prices(ticker, market_price, bid_price, ask_price)
 
     def get_price(self, ticker: str) -> float:
         """Get the current price using yfinance."""

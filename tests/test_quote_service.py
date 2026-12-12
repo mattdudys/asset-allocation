@@ -241,6 +241,47 @@ class TestBatchYFinanceQuoteService(unittest.TestCase):
         self.assertEqual(self.service.get_bid_price("VOO"), 541.64)
         self.assertEqual(self.service.get_ask_price("VTI"), 100.5)
         self.assertEqual(self.service.get_ask_price("VOO"), 541.64)
+        mock_download.assert_called_once()
+
+    def test_cache_partial_miss_fetches_only_uncached_tickers(self, mock_download):
+        """Test that a partial cache miss only downloads tickers not already cached."""
+        vti_only = pd.DataFrame.from_dict(
+            {
+                ("Close", "VTI"): {
+                    pd.Timestamp("2025-05-30 19:59:00+0000", tz="UTC"): 100.0
+                },
+                ("Bid", "VTI"): {
+                    pd.Timestamp("2025-05-30 19:59:00+0000", tz="UTC"): 99.5
+                },
+                ("Ask", "VTI"): {
+                    pd.Timestamp("2025-05-30 19:59:00+0000", tz="UTC"): 100.5
+                },
+            }
+        )
+        voo_only = pd.DataFrame.from_dict(
+            {
+                ("Close", "VOO"): {
+                    pd.Timestamp("2025-05-30 19:59:00+0000", tz="UTC"): 541.64
+                },
+                ("Bid", "VOO"): {
+                    pd.Timestamp("2025-05-30 19:59:00+0000", tz="UTC"): 541.64
+                },
+                ("Ask", "VOO"): {
+                    pd.Timestamp("2025-05-30 19:59:00+0000", tz="UTC"): 541.64
+                },
+            }
+        )
+        mock_download.side_effect = [vti_only, voo_only]
+
+        self.service.cache(["VTI"])
+        self.service.cache(["VTI", "VOO"])
+
+        self.assertEqual(mock_download.call_count, 2)
+        self.assertEqual(mock_download.call_args_list[0].args[0], ["VTI"])
+        self.assertEqual(mock_download.call_args_list[1].args[0], ["VOO"])
+        self.assertEqual(self.service.get_price("VTI"), 100.0)
+        self.assertEqual(self.service.get_price("VOO"), 541.64)
+        self.assertEqual(mock_download.call_count, 2)
 
     def test_ticker_not_found(self, mock_download):
         """Test that if yfinance.download does not return data for a ticker that we get an error."""
