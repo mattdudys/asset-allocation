@@ -79,29 +79,29 @@ def divest_portfolio(portfolio: Portfolio):
 
 
 def rebalance(portfolio: Portfolio):
-    """Sell overweight holdings in the portfolio."""
+    """Sell overweight holdings in the portfolio and invest excess cash."""
     starting_snapshot = portfolio.snapshot()
     print("=== Before ===")
     print_snapshot(starting_snapshot)
     print()
     print("Selling overweight holdings...")
-    transaction_log = portfolio.sell_overweight()
+    sell_transactions = portfolio.sell_overweight()
     snapshot2 = portfolio.snapshot()
     print()
-    print_transactions(transaction_log)
+    print_transactions(sell_transactions)
     print()
     print("=== After selling overweight holdings ===")
     print_snapshot(snapshot2)
     print()
     print("Investing excess cash...")
-    transaction_log = portfolio.invest_excess_cash(transaction_log)
-    if transaction_log.empty:
+    buy_transactions = portfolio.invest_excess_cash()
+    if buy_transactions.empty:
         print("Not enough excess cash to buy anything. No transactions were made.")
     else:
         ending_snapshot = portfolio.snapshot()
         print(f"Invested ${snapshot2.cash - ending_snapshot.cash:,.2f} of excess cash.")
         print()
-        print_transactions(transaction_log)
+        print_transactions(buy_transactions)
         print()
         print("=== After ===")
         print_snapshot(ending_snapshot)
