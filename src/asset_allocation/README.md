@@ -67,7 +67,7 @@ Core Python package implementing hierarchical portfolio asset allocation, optima
   - `[quote_service.py:YFinanceQuoteService._get_ticker_info]`: Requires `regularMarketPrice`, `bid`, and `ask` keys to exist as `float` values in the `yfinance` info dict; raises `ValueError` otherwise.
   - `[quote_service.py:BatchYFinanceQuoteService.cache]`: Checks `self._data.index` and downloads only uncached tickers; raises `KeyError` if `yfinance.download` returns an empty DataFrame or any requested ticker is missing from `self._data.index`. Current quirk: `cache()` reads `Bid`/`Ask` columns via `.get()`, whereas `[quote_service.py:BatchYFinanceQuoteService.get_bid_price]` and `get_ask_price` index `self._data["Bid"]` / `self._data["Ask"]` directly (raising `KeyError` if absent).
   - `[quote_service.py:FakeQuoteService.get_price]`: Raises `KeyError` for unknown tickers; `get_bid_price` and `get_ask_price` fall back to `get_price(ticker)` when omitted. Does not invoke `validate_prices`.
-  - `[cli.py:main]`: Requires one of `invest`, `divest`, or `rebalance` plus positional `config`, and hardcodes `BatchYFinanceQuoteService()`. Note: `divest` parser help text mentions *"and reinvest"*, though `[cli.py:divest_portfolio]` only calls `portfolio.divest()`; `[cli.py:rebalance]` passes the `sell_overweight()` log into `invest_excess_cash(transaction_log)`, so its empty check and final printout reflect combined sells and buys.
+  - `[cli.py:main]`: Requires one of `invest`, `divest`, or `rebalance` plus positional `config`, and hardcodes `BatchYFinanceQuoteService()`. Note: `[cli.py:rebalance]` passes the `sell_overweight()` log into `invest_excess_cash(transaction_log)`, so its empty check and final printout reflect combined sells and buys.
 
 ## Side Effects
 

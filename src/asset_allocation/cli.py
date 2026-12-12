@@ -118,7 +118,8 @@ def main():
     invest_parser.add_argument("config", help="Path to the YAML configuration file")
 
     divest_parser = subparsers.add_parser(
-        "divest", help="Sell overweight holdings to reach cash target and reinvest"
+        "divest",
+        help="Sell holdings from the most overweight asset classes to reach cash target",
     )
     divest_parser.add_argument("config", help="Path to the YAML configuration file")
 
